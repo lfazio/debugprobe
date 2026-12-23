@@ -5,6 +5,10 @@
  */
 
 #include "tusb_edpt_handler.h"
+#include "probe_config.h"
+#ifdef PROBE_TRACE_CAPTURE
+#include "trace_capture.h"
+#endif
 #include "DAP.h"
 #include "semphr.h"
 
@@ -290,6 +294,9 @@ usbd_class_driver_t const _dap_edpt_driver =
 static usbd_class_driver_t const _edpt_drivers[] = {
 	_dap_edpt_driver,
 	usb_reset_interface_driver,
+#ifdef PROBE_TRACE_CAPTURE
+	trace_capture_driver,
+#endif
 };
 
 // Add the custom driver to the tinyUSB stack

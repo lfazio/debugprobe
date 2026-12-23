@@ -24,6 +24,7 @@ add_executable(debugprobe
         src/sw_dp_pio.c
         src/tusb_edpt_handler.c
         src/autobaud.c
+        src/trace_capture.c
 )
 
 target_sources(debugprobe PRIVATE

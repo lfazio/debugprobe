@@ -59,4 +59,14 @@
 
 #define PROBE_PRODUCT_STRING "Debugprobe on Zero (CMSIS-DAP)" // at most 31 characters
 
+// Parallel trace capture (src/trace_capture.c): TRACECLK, then TRACEDATA[3:0] on the next pins
+// (both can be overridden at build time, for another wiring)
+#define PROBE_TRACE_CAPTURE
+#ifndef PROBE_TRACE_CLK_PIN
+#define PROBE_TRACE_CLK_PIN 7
+#endif
+#ifndef PROBE_TRACE_DATA_PIN
+#define PROBE_TRACE_DATA_PIN 8
+#endif
+
 #endif

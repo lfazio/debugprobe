@@ -82,3 +82,13 @@ To enable AutoBaud, configure the USB CDC port to the following custom baud rate
 
 Changing the baud rate to any other value disables AutoBaud.
 
+## Parallel trace capture (RP2350-Zero)
+
+The `waveshare_rp2350_zero` build can also capture a CoreSight TPIU parallel trace port (1, 2
+or 4 bits, DDR, continuous formatter mode) on GPIO 7 (TRACECLK) and GPIO 8-11 (TRACEDATA),
+into a 256 KB RAM ring, read over its own USB interface ("Trace capture", vendor class,
+subclass 0x54) while the CMSIS-DAP interface keeps working. The pins can be moved at build
+time with `-DPROBE_TRACE_CLK_PIN=…` and `-DPROBE_TRACE_DATA_PIN=…` (in
+`CMAKE_C_FLAGS_RELWITHDEBINFO`). The protocol is described in `src/trace_capture.h`, the
+capture in `src/trace_capture.c`. Written for an RP2350 target (its trace port is on GPIO 1-5),
+with GdbTrace as host (`--etm-port probe`).

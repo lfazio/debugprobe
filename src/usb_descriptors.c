@@ -29,6 +29,9 @@
 #include "get_serial.h"
 #include "probe_config.h"
 #include "pico/usb_reset.h"
+#ifdef PROBE_TRACE_CAPTURE
+#include "trace_capture.h"
+#endif
 
 //--------------------------------------------------------------------+
 // Device Descriptors
@@ -73,6 +76,9 @@ enum
   ITF_NUM_CDC_COM,
   ITF_NUM_CDC_DATA,
   ITF_NUM_RESET,
+#ifdef PROBE_TRACE_CAPTURE
+  ITF_NUM_TRACE,
+#endif
   ITF_NUM_TOTAL
 };
 
@@ -81,11 +87,18 @@ enum
 #define CDC_DATA_IN_EP_NUM 0x83
 #define DAP_OUT_EP_NUM 0x04
 #define DAP_IN_EP_NUM 0x85
+#define TRACE_IN_EP_NUM 0x86
+
+#ifdef PROBE_TRACE_CAPTURE
+#define TRACE_DESC_LEN TUD_TRACE_DESC_LEN
+#else
+#define TRACE_DESC_LEN 0
+#endif
 
 #if (PROBE_DEBUG_PROTOCOL == PROTO_DAP_V1)
 #define CONFIG_TOTAL_LEN  (TUD_CONFIG_DESC_LEN + TUD_CDC_DESC_LEN + TUD_HID_INOUT_DESC_LEN)
 #else
-#define CONFIG_TOTAL_LEN  (TUD_CONFIG_DESC_LEN + TUD_CDC_DESC_LEN + TUD_VENDOR_DESC_LEN + TUD_RPI_RESET_DESC_LEN)
+#define CONFIG_TOTAL_LEN  (TUD_CONFIG_DESC_LEN + TUD_CDC_DESC_LEN + TUD_VENDOR_DESC_LEN + TUD_RPI_RESET_DESC_LEN + TRACE_DESC_LEN)
 #endif
 
 static uint8_t const desc_hid_report[] =
@@ -117,6 +130,10 @@ uint8_t desc_configuration[] =
   TUD_CDC_DESCRIPTOR(ITF_NUM_CDC_COM, 6, CDC_NOTIFICATION_EP_NUM, 64, CDC_DATA_OUT_EP_NUM, CDC_DATA_IN_EP_NUM, 64),
   // Reset interface
   TUD_RPI_RESET_DESCRIPTOR(ITF_NUM_RESET, 7),
+#ifdef PROBE_TRACE_CAPTURE
+  // Parallel trace capture: vendor requests, bulk IN for the data
+  TUD_TRACE_DESCRIPTOR(ITF_NUM_TRACE, 8, TRACE_IN_EP_NUM, 64),
+#endif
 };
 
 // Invoked when received GET CONFIGURATION DESCRIPTOR
@@ -126,7 +143,7 @@ uint8_t const * tud_descriptor_configuration_cb(uint8_t index)
 {
   (void) index; // for multiple configurations
   /* Hack in CAP_BREAK support */
-  desc_configuration[CONFIG_TOTAL_LEN - TUD_RPI_RESET_DESC_LEN - TUD_CDC_DESC_LEN + 8 + 9 + 5 + 5 + 4 - 1] = 0x6;
+  desc_configuration[CONFIG_TOTAL_LEN - TRACE_DESC_LEN - TUD_RPI_RESET_DESC_LEN - TUD_CDC_DESC_LEN + 8 + 9 + 5 + 5 + 4 - 1] = 0x6;
   return desc_configuration;
 }
 
@@ -145,6 +162,7 @@ char const* string_desc_arr [] =
   "CMSIS-DAP v2 Interface", // 5: Interface descriptor for Bulk transport
   "CDC-ACM UART Interface", // 6: Interface descriptor for CDC
   "Reset", // 7: Interface descriptor for Reset
+  "Trace capture", // 8: Interface descriptor for the parallel trace capture
 };
 
 static uint16_t _desc_str[32];
